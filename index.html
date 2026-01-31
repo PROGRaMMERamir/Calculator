@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amir's Calculator</title>
+    <style>
+        /* CSS Variables for easy customization */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+            --accent-color: #ff9f0a;
+            --button-hover: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            overflow: hidden;
+        }
+
+        /* Calculator Container */
+        .calculator {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 320px;
+        }
+
+        /* Display Screen */
+        .display {
+            width: 100%;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.2);
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: right;
+            padding: 20px;
+            font-size: 2rem;
+            color: var(--text-color);
+            outline: none;
+        }
+
+        /* Grid Layout for Buttons */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Button Styling */
+        button {
+            height: 60px;
+            width: 60px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:hover {
+            background: var(--button-hover);
+            transform: translateY(-5px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Operators Styling */
+        .operator {
+            background: rgba(255, 159, 10, 0.2);
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .operator:hover {
+            background: rgba(255, 159, 10, 0.4);
+        }
+
+        /* Equals Button Styling */
+        .equal {
+            background: var(--accent-color);
+            color: white;
+            grid-column: span 1;
+        }
+
+        .equal:hover {
+            background: #e68a00;
+        }
+
+        /* Clear Button Styling */
+        .clear {
+            background: rgba(255, 69, 58, 0.2);
+            color: #ff453a;
+        }
+
+        .clear:hover {
+            background: rgba(255, 69, 58, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <!-- Display screen -->
+        <input type="text" class="display" id="display" readonly value="0">
+
+        <!-- Buttons grid -->
+        <div class="buttons">
+            <!-- Row 1: Clear and Operators -->
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendToDisplay('/')">/</button>
+            <button class="operator" onclick="appendToDisplay('*')">×</button>
+            <button class="operator" onclick="deleteLast()">⌫</button>
+
+            <!-- Row 2: Numbers 7, 8, 9 and Minus -->
+            <button onclick="appendToDisplay('7')">7</button>
+            <button onclick="appendToDisplay('8')">8</button>
+            <button onclick="appendToDisplay('9')">9</button>
+            <button class="operator" onclick="appendToDisplay('-')">-</button>
+
+            <!-- Row 3: Numbers 4, 5, 6 and Plus -->
+            <button onclick="appendToDisplay('4')">4</button>
+            <button onclick="appendToDisplay('5')">5</button>
+            <button onclick="appendToDisplay('6')">6</button>
+            <button class="operator" onclick="appendToDisplay('+')">+</button>
+
+            <!-- Row 4: Numbers 1, 2, 3 and Equals -->
+            <button onclick="appendToDisplay('1')">1</button>
+            <button onclick="appendToDisplay('2')">2</button>
+            <button onclick="appendToDisplay('3')">3</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+            <!-- Row 5: Zero, Dot -->
+            <button style="grid-column: span 2; width: 132px; border-radius: 30px;"
+                onclick="appendToDisplay('0')">0</button>
+            <button onclick="appendToDisplay('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        // Get the display element
+        const display = document.getElementById('display');
+
+        /**
+         * Appends a character to the display.
+         * If the current value is '0', it replaces it unless appending a dot.
+         */
+        function appendToDisplay(input) {
+            if (display.value === '0' && input !== '.') {
+                display.value = input;
+            } else {
+                display.value += input;
+            }
+        }
+
+        /**
+         * Clears the entire display.
+         */
+        function clearDisplay() {
+            display.value = '0';
+        }
+
+        /**
+         * Deletes the last character entered.
+         */
+        function deleteLast() {
+            if (display.value.length > 1) {
+                display.value = display.value.slice(0, -1);
+            } else {
+                display.value = '0';
+            }
+        }
+
+        /**
+         * Calculates the result of the expression in the display.
+         * Uses try-catch to handle invalid math expressions.
+         */
+        function calculate() {
+            try {
+                // eval() evaluates the string as JavaScript code.
+                // For a simple calculator, this is the easiest way to process math.
+                const result = eval(display.value);
+
+                // Handle cases like division by zero (Infinity)
+                if (!isFinite(result)) {
+                    display.value = "Error";
+                } else {
+                    display.value = result;
+                }
+            } catch (error) {
+                display.value = "Error";
+            }
+        }
+    </script>
+</body>
+
+</html>
